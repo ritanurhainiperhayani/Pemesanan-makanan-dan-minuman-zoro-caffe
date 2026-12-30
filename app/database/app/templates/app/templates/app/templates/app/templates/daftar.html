@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar - Zoro Cafe</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+        <h1>ZORO CAFE</h1>
+        <h2>Buat Akun Baru</h2>
+        <p>Daftar sekarang dan nikmati kemudahan memesan.</p>
+
+        {% if pesan %}
+            <p>{{ pesan }}</p>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('daftar') }}">
+            <input type="text" name="nama" placeholder="Nama lengkap" required>
+
+            <input type="email" name="email" placeholder="Alamat email" required>
+
+            <input type="tel" name="no_hp" placeholder="Nomor HP" required>
+
+            <input type="password" name="password" placeholder="Password (minimal 8 karakter)" required minlength="8">
+
+            <input type="password" name="konfirmasi" placeholder="Konfirmasi password" required>
+
+            <button type="submit">Daftar Sekarang</button>
+        </form>
+
+        <p>Sudah punya akun?</p>
+        <a href="{{ url_for('login') }}">Login di sini</a>
+    </div>
+
+</body>
+</html>
