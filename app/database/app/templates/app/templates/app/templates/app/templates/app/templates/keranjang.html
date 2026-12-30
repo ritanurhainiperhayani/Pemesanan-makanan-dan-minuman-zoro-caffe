@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keranjang - Zoro Cafe</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f8f5ef;
+            color: #333;
+        }
+
+        header {
+            background: #3b2418;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 35px auto;
+        }
+
+        .judul {
+            margin-bottom: 25px;
+        }
+
+        .judul h2 {
+            color: #3b2418;
+            margin-bottom: 8px;
+        }
+
+        .kosong {
+            background: white;
+            padding: 40px 20px;
+            text-align: center;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        .kosong p {
+            margin-bottom: 20px;
+        }
+
+        .daftar-keranjang {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .item {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        .item img {
+            width: 120px;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 10px;
+            background: #eee;
+        }
+
+        .detail {
+            flex: 1;
+        }
+
+        .detail h3 {
+            color: #3b2418;
+            margin-bottom: 8px;
+        }
+
+        .detail p {
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .harga {
+            color: #a65a24;
+            font-weight: bold;
+        }
+
+        .jumlah {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .jumlah form {
+            display: inline;
+        }
+
+        .jumlah button {
+            width: 30px;
+            height: 30px;
+            border: none;
+            border-radius: 6px;
+            background: #3b2418;
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .jumlah span {
+            font-weight: bold;
+        }
+
+        .hapus {
+            margin-top: 12px;
+        }
+
+        .hapus button {
+            border: none;
+            background: #c0392b;
+            color: white;
+            padding: 8px 13px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .ringkasan {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-top: 25px;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        .ringkasan h3 {
+            color: #3b2418;
+            margin-bottom: 15px;
+        }
+
+        .baris {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .total {
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .tombol {
+            display: inline-block;
+            padding: 12px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .tombol-menu {
+            background: #eee;
+            color: #333;
+        }
+
+        .tombol-checkout {
+            background: #a65a24;
+            color: white;
+        }
+
+        .aksi {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+            margin-top: 40px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .container {
+                width: 92%;
+            }
+
+            .item {
+                align-items: flex-start;
+                flex-wrap: wrap;
+            }
+
+            .item img {
+                width: 90px;
+                height: 90px;
+            }
+
+            .detail {
+                min-width: 150px;
+            }
+
+            .aksi {
+                flex-direction: column;
+            }
+
+            .tombol {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Zoro Cafe</h1>
+
+    <nav>
+    <a href="{{ url_for('menu') }}">Menu</a>
+</nav>
+</header>
+
+<div class="container">
+
+    <div class="judul">
+        <h2>Keranjang Belanja</h2>
+        <p>Periksa kembali pesanan sebelum melanjutkan pembayaran.</p>
+    </div>
+
+    {% if daftar %}
+
+        <div class="daftar-keranjang">
+
+            {% for id, item in daftar.items() %}
+
+                <div class="item">
+
+                    {% if item.get('gambar') %}
+                        <img src="{{ item.gambar }}" alt="{{ item.nama }}">
+                    {% else %}
+                        <img src="{{ url_for('static', filename='images/default.png') }}" alt="Gambar menu">
+                    {% endif %}
+
+                    <div class="detail">
+
+                        <h3>{{ item.nama }}</h3>
+
+                        <p class="harga">
+                            Rp{{ "{:,.0f}".format(item.harga).replace(",", ".") }}
+                        </p>
+
+                        {% if item.get('suhu') %}
+                            <p>Suhu: {{ item.suhu }}</p>
+                        {% endif %}
+
+                        {% if item.get('catatan') %}
+                            <p>Catatan: {{ item.catatan }}</p>
+                        {% endif %}
+
+                        <p>
+                            Subtotal:
+                            <strong>
+                                Rp{{ "{:,.0f}".format(item.harga * item.jumlah).replace(",", ".") }}
+                            </strong>
+                        </p>
+
+                        <div class="jumlah">
+
+                            <form method="POST"
+                                  action="{{ url_for('ubah_keranjang', kunci=id, aksi='kurang') }}">
+                                <button type="submit">-</button>
+                            </form>
+
+                            <span>{{ item.jumlah }}</span>
+
+                            <form method="POST"
+                                  action="{{ url_for('ubah_keranjang', kunci=id, aksi='tambah') }}">
+                                <button type="submit">+</button>
+                            </form>
+
+                        </div>
+
+                        <form class="hapus"
+                              method="POST"
+                              action="{{ url_for('ubah_keranjang', kunci=id, aksi='hapus') }}"
+                              onsubmit="return confirm('Yakin ingin menghapus menu ini?');">
+
+                            <button type="submit">Hapus Menu</button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="ringkasan">
+
+            <h3>Ringkasan Pesanan</h3>
+
+            <div class="baris">
+                <span>Jumlah Menu</span>
+                <strong>{{ daftar|length }} jenis</strong>
+            </div>
+
+            <div class="baris">
+                <span>Total Item</span>
+                <strong>{{ daftar.values()|sum(attribute='jumlah') }} item</strong>
+            </div>
+
+            <div class="baris total">
+                <span>Total Belanja</span>
+                <span>
+                    Rp{{ "{:,.0f}".format(total).replace(",", ".") }}
+                </span>
+            </div>
+
+            <div class="aksi">
+
+                <a href="{{ url_for('menu') }}" class="tombol tombol-menu">
+                    Kembali ke Menu
+                </a>
+
+                <a href="{{ url_for('checkout') }}" class="tombol tombol-checkout">
+                    Lanjut ke Checkout
+                </a>
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <div class="kosong">
+            <h3>Keranjang Masih Kosong</h3>
+            <p>Belum ada makanan atau minuman yang kamu pilih.</p>
+
+            <a href="{{ url_for('menu') }}" class="tombol tombol-checkout">
+                Lihat Menu
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+<footer>
+    <p>&copy; 2026 Zoro Cafe. Semua Hak Dilindungi.</p>
+</footer>
+
+</body>
+</html>
