@@ -1,0 +1,474 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Zoro Cafe | Coffee, Food & Good Mood</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: #F1E8D7;
+            color: #243B2D;
+        }
+
+        /* HEADER */
+
+        header {
+            background: #F1E8D7;
+            padding: 25px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-bottom: 1px solid #D8CCB7;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 43px;
+            font-weight: 900;
+            font-style: italic;
+            letter-spacing: -1px;
+            color: #243B2D;
+            text-shadow: 1px 1px 0 #C5B99F;
+            text-decoration: none;
+        }
+
+        .header-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 17px;
+        }
+
+        .tagline {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: #66765D;
+        }
+
+        .navigasi {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .navigasi a {
+            text-decoration: none;
+            color: #243B2D;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+
+        .navigasi a:hover {
+            color: #89966C;
+        }
+
+        .navigasi .pesanan-link {
+            background: #243B2D;
+            color: #F1E8D7;
+            padding: 11px 17px;
+            border-radius: 5px;
+        }
+
+        .navigasi .pesanan-link:hover {
+            background: #526C52;
+            color: white;
+        }
+
+        /* HERO */
+
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 45px;
+            padding: 70px 8%;
+        }
+
+        .hero-text {
+            flex: 1;
+        }
+
+        .label {
+            color: #78845E;
+            font-size: 12px;
+            letter-spacing: 3px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .hero-text h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 57px;
+            font-weight: 800;
+            line-height: 1.08;
+            margin-bottom: 20px;
+            color: #243B2D;
+        }
+
+        .hero-text p {
+            font-size: 14px;
+            line-height: 1.9;
+            color: #68685E;
+            max-width: 440px;
+        }
+
+        .tombol-pesan {
+            display: inline-block;
+            margin-top: 28px;
+            padding: 16px 32px;
+            background: #243B2D;
+            color: #F1E8D7;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        .tombol-pesan:hover {
+            background: #526C52;
+            transform: translateY(-3px);
+        }
+
+        /* FOTO UTAMA */
+
+        .hero-images {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 13px;
+        }
+
+        .hero-images img {
+            width: 100%;
+            height: 185px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .hero-images img:first-child {
+            grid-row: span 2;
+            height: 383px;
+        }
+
+        /* MENU FAVORIT */
+
+        .section-menu {
+            background: #E6E8DA;
+            padding: 60px 8%;
+            text-align: center;
+        }
+
+        .section-menu h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .section-menu > p {
+            font-size: 13px;
+            color: #68685E;
+            margin-bottom: 35px;
+        }
+
+        .menu-images {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+
+        .menu-card {
+            background: #F8F4EB;
+            text-align: left;
+            overflow: hidden;
+            border-radius: 8px;
+            box-shadow: 0 5px 18px rgba(36, 59, 45, 0.08);
+            transition: 0.3s;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .menu-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .menu-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 800;
+            padding: 17px 17px 5px;
+        }
+
+        .menu-card p {
+            padding: 0 17px 20px;
+            font-size: 12px;
+            line-height: 1.8;
+            color: #68685E;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: #243B2D;
+            color: #F1E8D7;
+            text-align: center;
+            padding: 25px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 2px;
+        }
+
+        /* RESPONSIVE HP */
+
+        @media (max-width: 750px) {
+
+            header {
+                flex-direction: column;
+                text-align: center;
+                gap: 18px;
+            }
+
+            .logo {
+                font-size: 39px;
+            }
+
+            .header-right {
+                align-items: center;
+                width: 100%;
+            }
+
+            .navigasi {
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .navigasi a {
+                font-size: 10px;
+            }
+
+            .hero {
+                flex-direction: column;
+                padding: 45px 6%;
+            }
+
+            .hero-text h2 {
+                font-size: 43px;
+            }
+
+            .hero-images {
+                width: 100%;
+            }
+
+            .hero-images img {
+                height: 145px;
+            }
+
+            .hero-images img:first-child {
+                height: 303px;
+            }
+
+            .menu-images {
+                grid-template-columns: 1fr;
+            }
+
+            .section-menu h2 {
+                font-size: 35px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER DAN NAVIGASI -->
+
+    <header>
+
+        <a href="/" class="logo">Zoro Cafe</a>
+
+        <div class="header-right">
+
+            <p class="tagline">
+                COFFEE • FOOD • GOOD MOOD
+            </p>
+
+            <nav class="navigasi">
+
+                <a href="/">BERANDA</a>
+
+                <a href="{{ url_for('menu') }}">MENU</a>
+
+                <a href="/keranjang">KERANJANG</a>
+
+                <a href="/pesanan-saya" class="pesanan-link">
+                    PESANAN SAYA
+                </a>
+
+                {% if session.get('pengguna_id') %}
+                    <a href="{{ url_for('logout') }}">KELUAR</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}">MASUK</a>
+                {% endif %}
+
+            </nav>
+
+        </div>
+
+    </header>
+
+
+    <!-- HALAMAN UTAMA -->
+
+    <section class="hero">
+
+        <div class="hero-text">
+
+            <div class="label">
+                WELCOME TO ZORO CAFE
+            </div>
+
+            <h2>
+                A Little Taste
+                of Happiness.
+            </h2>
+
+            <p>
+                Temukan makanan dan minuman favoritmu
+                di Zoro Cafe. Nikmati setiap rasa,
+                pesan dengan mudah, dan jadikan
+                waktu santaimu lebih istimewa.
+            </p>
+
+            <a href="{{ url_for('menu') }}" class="tombol-pesan">
+                MULAI PESAN →
+            </a>
+
+        </div>
+
+        <!-- FOTO MAKANAN DAN MINUMAN -->
+
+        <div class="hero-images">
+
+            <img
+                src="{{ url_for('static', filename='images/Indonesian Fried Rice.jpg') }}"
+                alt="Nasi Goreng"
+            >
+
+            <img
+                src="{{ url_for('static', filename='images/Matcha Latte.jpg') }}"
+                alt="Matcha Latte"
+            >
+
+            <img
+                src="{{ url_for('static', filename='images/Dimsum.jpg') }}"
+                alt="Dimsum"
+            >
+
+        </div>
+
+    </section>
+
+
+    <!-- MENU FAVORIT -->
+
+    <section class="section-menu">
+
+        <h2>Our Favorites</h2>
+
+        <p>
+            Made with love, served with happiness.
+        </p>
+
+        <div class="menu-images">
+
+            <div class="menu-card">
+
+                <img
+                    src="{{ url_for('static', filename='images/Dimsum.jpg') }}"
+                    alt="Dimsum"
+                >
+
+                <h3>Dimsum</h3>
+
+                <p>
+                    Camilan lezat untuk menemani
+                    waktu santaimu.
+                </p>
+
+            </div>
+
+            <div class="menu-card">
+
+                <img
+                    src="{{ url_for('static', filename='images/Matcha Latte.jpg') }}"
+                    alt="Matcha Latte"
+                >
+
+                <h3>Matcha Latte</h3>
+
+                <p>
+                    Kesegaran matcha dengan
+                    rasa yang nikmat.
+                </p>
+
+            </div>
+
+            <div class="menu-card">
+
+                <img
+                    src="{{ url_for('static', filename='images/Chicken Teriyaki Rice Bowl.jpg') }}"
+                    alt="Rice Bowl"
+                >
+
+                <h3>Rice Bowl</h3>
+
+                <p>
+                    Hidangan lezat untuk
+                    mengisi harimu.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+
+        &copy; 2026 ZORO CAFE. ALL RIGHTS RESERVED.
+
+    </footer>
+
+</body>
+</html>
