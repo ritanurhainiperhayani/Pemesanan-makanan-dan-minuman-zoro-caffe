@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesanan Berhasil - Zoro Cafe</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f8f5ef;
+            color: #333;
+        }
+
+        header {
+            background: #3b2418;
+            color: white;
+            padding: 20px 7%;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 750px;
+            margin: 40px auto;
+        }
+
+        .berhasil {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 12px #00000010;
+            margin-bottom: 22px;
+        }
+
+        .ikon {
+            width: 75px;
+            height: 75px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+            background: #e1f5e7;
+            color: #16833d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 40px;
+        }
+
+        .berhasil h2 {
+            color: #16833d;
+            margin-bottom: 10px;
+        }
+
+        .berhasil p {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .kartu {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        .kartu h3 {
+            color: #3b2418;
+            margin-bottom: 18px;
+        }
+
+        .baris {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 13px;
+            line-height: 1.5;
+        }
+
+        .baris span:first-child {
+            color: #666;
+        }
+
+        .produk {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .produk:last-child {
+            border-bottom: none;
+        }
+
+        .produk-atas {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 5px;
+        }
+
+        .produk small {
+            color: #777;
+            line-height: 1.6;
+        }
+
+        .total {
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+            font-size: 19px;
+            font-weight: bold;
+            color: #a65a24;
+        }
+
+        .status {
+            display: inline-block;
+            background: #fff1d6;
+            color: #946000;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .tombol {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border-radius: 7px;
+            background: #a65a24;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .tombol:hover {
+            background: #80431b;
+        }
+
+        .tombol-kedua {
+            background: #3b2418;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                width: 92%;
+            }
+
+            .kartu, .berhasil {
+                padding: 20px;
+            }
+
+            .baris {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Zoro Cafe</h1>
+</header>
+
+<div class="container">
+
+    <div class="berhasil">
+        <div class="ikon">&#10003;</div>
+
+        <h2>Pesanan Berhasil Dibuat!</h2>
+
+        <p>
+            Terima kasih telah memesan di Zoro Cafe.
+            Pesanan kamu sudah kami terima dan akan segera diproses.
+        </p>
+    </div>
+
+    <div class="kartu">
+        <h3>Informasi Pesanan</h3>
+
+        <div class="baris">
+            <span>Nomor Pesanan</span>
+            <strong>#{{ pesanan.id }}</strong>
+        </div>
+
+        <div class="baris">
+            <span>Tanggal Pesanan</span>
+            <strong>{{ pesanan.tanggal_pesanan }}</strong>
+        </div>
+
+        <div class="baris">
+            <span>Status</span>
+            <span class="status">{{ pesanan.status }}</span>
+        </div>
+    </div>
+
+    <div class="kartu">
+        <h3>Detail Menu</h3>
+
+        {% for item in detail %}
+            <div class="produk">
+
+                <div class="produk-atas">
+                    <strong>{{ item.nama_produk }}</strong>
+
+                    <strong>
+                        Rp{{ "{:,.0f}".format(item.subtotal).replace(",", ".") }}
+                    </strong>
+                </div>
+
+                <small>
+                    {{ item.jumlah }} x
+                    Rp{{ "{:,.0f}".format(item.harga).replace(",", ".") }}
+                </small>
+
+                {% if item.suhu %}
+                    <br>
+                    <small>Suhu: {{ item.suhu }}</small>
+                {% endif %}
+
+                {% if item.catatan %}
+                    <br>
+                    <small>Catatan: {{ item.catatan }}</small>
+                {% endif %}
+
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="kartu">
+        <h3>Informasi Pengiriman</h3>
+
+        <div class="baris">
+            <span>Wilayah</span>
+            <strong>{{ pesanan.wilayah }}</strong>
+        </div>
+
+        <div class="baris">
+            <span>Alamat</span>
+            <strong style="text-align: right; max-width: 60%;">
+                {{ pesanan.alamat }}
+            </strong>
+        </div>
+
+        <div class="baris">
+            <span>Metode Pembayaran</span>
+            <strong>{{ pesanan.metode_pembayaran }}</strong>
+        </div>
+    </div>
+
+    <div class="kartu">
+        <h3>Ringkasan Pembayaran</h3>
+
+        <div class="baris">
+            <span>Subtotal</span>
+            <strong>
+                Rp{{ "{:,.0f}".format(pesanan.subtotal).replace(",", ".") }}
+            </strong>
+        </div>
+
+        <div class="baris">
+            <span>Ongkos Kirim</span>
+            <strong>
+                {% if pesanan.ongkir == 0 %}
+                    Gratis
+                {% else %}
+                    Rp{{ "{:,.0f}".format(pesanan.ongkir).replace(",", ".") }}
+                {% endif %}
+            </strong>
+        </div>
+
+        <div class="baris total">
+            <span>Total Pembayaran</span>
+            <strong>
+                Rp{{ "{:,.0f}".format(pesanan.total).replace(",", ".") }}
+            </strong>
+        </div>
+    </div>
+
+    <a href="{{ url_for('menu') }}" class="tombol tombol-kedua">
+        Kembali ke Menu
+    </a>
+
+</div>
+
+<footer>
+    <p>&copy; 2026 Zoro Cafe. Semua Hak Dilindungi.</p>
+</footer>
+
+</body>
+</html>
