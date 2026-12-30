@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesanan Saya - Zoro Cafe</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f3e9;
+            color: #263d2b;
+        }
+
+        header {
+            background: #183d2b;
+            color: white;
+            padding: 22px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        header p {
+            margin-bottom: 0;
+            color: #d9e7d9;
+        }
+
+        .container {
+            width: 92%;
+            max-width: 850px;
+            margin: 30px auto;
+        }
+
+        .navigasi {
+            margin-bottom: 20px;
+        }
+
+        a {
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .kartu {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+
+        .baris {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 20px;
+            background: #e5f1e5;
+            color: #245c3a;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .produk {
+            padding: 12px 0;
+            border-bottom: 1px solid #eeeeee;
+        }
+
+        .total {
+            font-size: 19px;
+            font-weight: bold;
+            margin-top: 18px;
+            color: #183d2b;
+        }
+
+        .tombol {
+            display: inline-block;
+            background: #245c3a;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .tombol:hover {
+            background: #183d2b;
+        }
+
+        .kosong {
+            text-align: center;
+            padding: 45px 20px;
+        }
+
+        .info {
+            color: #777;
+            font-size: 14px;
+        }
+
+        @media (max-width: 500px) {
+            .kartu {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>ZORO CAFE</h1>
+    <p>Riwayat dan pelacakan pesanan kamu</p>
+</header>
+
+<div class="container">
+
+    <div class="navigasi">
+        <a href="{{ url_for('beranda') }}" style="color:#245c3a;">
+            ← Kembali ke Beranda
+        </a>
+    </div>
+
+    <h2>Pesanan Saya</h2>
+    <p>Lihat semua pesanan dan perkembangan pesananmu.</p>
+
+    {% if daftar_pesanan %}
+
+        {% for item in daftar_pesanan %}
+
+            {% set pesanan = item.pesanan %}
+
+            <div class="kartu">
+
+                <div class="baris">
+                    <div>
+                        <h3>Pesanan #{{ pesanan.id }}</h3>
+                        <p class="info">
+                            Wilayah pengantaran: {{ pesanan.wilayah }}
+                        </p>
+                    </div>
+
+                    <span class="status">
+                        {{ pesanan.status }}
+                    </span>
+                </div>
+
+                <hr>
+
+                <h4>Daftar Produk</h4>
+
+                {% for produk in item.detail %}
+
+                    <div class="produk">
+                        <strong>{{ produk.nama_produk }}</strong>
+                        <br>
+
+                        {{ produk.jumlah }} ×
+                        Rp{{ "{:,.0f}".format(produk.harga|int).replace(",", ".") }}
+
+                        {% if produk.suhu %}
+                            <br>
+                            <small>Suhu: {{ produk.suhu }}</small>
+                        {% endif %}
+
+                        {% if produk.catatan %}
+                            <br>
+                            <small>Catatan: {{ produk.catatan }}</small>
+                        {% endif %}
+                    </div>
+
+                {% endfor %}
+
+                <p>Alamat: {{ pesanan.alamat }}</p>
+                <p>Pembayaran: {{ pesanan.metode_pembayaran }}</p>
+
+                <p class="total">
+                    Total: Rp{{ "{:,.0f}".format(pesanan.total|int).replace(",", ".") }}
+                </p>
+
+                <a
+                    class="tombol"
+                    href="{{ url_for('pesanan_berhasil', pesanan_id=pesanan.id) }}"
+                >
+                    Lihat Detail Pesanan
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="kartu kosong">
+            <h3>Belum Ada Pesanan</h3>
+            <p>Kamu belum mempunyai riwayat pesanan.</p>
+
+            <a
+                class="tombol"
+                href="{{ url_for('menu') }}"
+            >
+                Pesan Sekarang
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>
