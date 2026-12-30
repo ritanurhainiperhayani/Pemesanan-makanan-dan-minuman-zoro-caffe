@@ -1,0 +1,743 @@
+app/__init__.py
+from flask import Flask, render_template, request, redirect, url_for, session
+import os
+from werkzeug.security import generate_password_hash, check_password_hash
+from sqlite3 import IntegrityError
+
+def buat_aplikasi():
+    aplikasi = Flask(__name__)
+    aplikasi.secret_key = os.environ.get("SECRET_KEY", "zoro-cafe-development-key")
+
+    from app.database.koneksi import buat_tabel, koneksi_database
+    buat_tabel()
+
+    # PENYESUAIAN DATABASE
+    koneksi = koneksi_database()
+
+    kolom_detail = [
+        baris["name"]
+        for baris in koneksi.execute(
+            "PRAGMA table_info(detail_pesanan)"
+        ).fetchall()
+    ]
+
+    if "suhu" not in kolom_detail:
+        koneksi.execute(
+            "ALTER TABLE detail_pesanan ADD COLUMN suhu TEXT DEFAULT ''"
+        )
+
+    if "catatan" not in kolom_detail:
+        koneksi.execute(
+            "ALTER TABLE detail_pesanan ADD COLUMN catatan TEXT DEFAULT ''"
+        )
+
+    kolom_pengguna = [
+        baris["name"]
+        for baris in koneksi.execute(
+            "PRAGMA table_info(pengguna)"
+        ).fetchall()
+    ]
+
+    if "role" not in kolom_pengguna:
+        koneksi.execute(
+            "ALTER TABLE pengguna ADD COLUMN role TEXT DEFAULT 'pelanggan'"
+        )
+
+    admin = koneksi.execute(
+        "SELECT id FROM pengguna WHERE email = ?",
+        ("admin@zorocafe.com",)
+    ).fetchone()
+
+    if not admin:
+        koneksi.execute("""
+            INSERT INTO pengguna
+            (nama, email, no_hp, password, role)
+            VALUES (?, ?, ?, ?, ?)
+        """, (
+            "Admin Zoro Cafe",
+            "admin@zorocafe.com",
+            "080000000000",
+            generate_password_hash(os.environ.get("ADMIN_PASSWORD", ""))
+            "admin"
+        ))
+
+    koneksi.commit()
+    koneksi.close()
+
+    # KATALOG GAMBAR
+    gambar_produk = {
+        "Espresso": "Espresso Coffee Recipe.jpg",
+        "Americano": "Americano.jpg",
+        "Cappuccino": "Easy Homemade Iced Latte.jpg",
+        "Cafe Latte": "coffee latte.jpg",
+        "Es Kopi Susu": "Kopi Susu.jpg",
+        "Es Kopi Susu Gula Aren": "Es Kopi susu gula aren.jpg",
+        "Kopi Susu Vanilla": "Iced Vanilla Latte.jpg",
+        "Kopi Susu Caramel": "Iced Coffee Caramel.jpg",
+        "Matcha Latte": "Matcha Latte.jpg",
+        "Chocolate": "ice coklat.jpg",
+        "Red Velvet": "Iced Red Velvet.jpg",
+        "Taro": "Taro milk.jpg",
+        "Strawberry Milk": "Iced Strawberry.jpg",
+        "Vanilla Milk": "Iced Milk.jpg",
+        "Milo": "Es Milo.jpg",
+        "Oreo Milk": "Oreo Milkshake.jpg",
+        "Es Teh": "Iced tea.jpg",
+        "Lemon Tea": "Iced Lemon Tea.jpg",
+        "Lychee Tea": "Iced lychee black.jpg",
+        "Thai Tea": "Thai Tea.jpg",
+        "Green Tea": "Green tea drink.jpg",
+        "Es Jeruk": "Es Jeruk.jpg",
+        "Lemon Squash": "Iced Lemonade.jpg",
+        "Mango Yakult": "Mango Yakult - Yakult & Yakult.jpg",
+        "Air Mineral": "Le Minerale.jpg",
+        "Dimsum": "Dimsum.jpg",
+        "Kentang Goreng": "French Fries.jpg",
+        "Sosis Goreng": "Fried sausage.jpg",
+        "Nugget": "fried nuggets.jpg",
+        "Cireng": "Cireng.jpg",
+        "Pisang Goreng": "Pisang krispi.jpg",
+        "Pisang Keju": "Banana cheese.jpg",
+        "Pisang Cokelat": "Pisang coklat.jpg",
+        "Pisang Keju Cokelat": "Banana cheese chocolate.jpg",
+        "Roti Bakar": "Indonesian toast bread.jpg",
+        "Tahu Crispy": "Crispy tofu.jpg",
+        "Chicken Wings": "Chiken wings.jpg",
+        "Nasi Goreng": "Indonesian Fried Rice.jpg",
+        "Mie Goreng": "Mie Goreng.jpg",
+        "Mie Rebus": "Mie Rebus.jpg",
+        "Rice Bowl Ayam Teriyaki": "Chicken Teriyaki Rice Bowl.jpg",
+        "Rice Bowl Chicken Katsu": "Chicken katsu rice bowl.jpg",
+        "Rice Bowl Ayam Sambal Matah": "Nasi ayam sambal matah.jpg",
+        "Ayam Geprek": "Ayam geprek.jpg",
+        "Nasi Ayam Crispy": "Nasi Ayam.jpg",
+        "Paket Nasi + Es Teh": "Combo nasgor + es teh.jpg",
+        "Paket Rice Bowl + Minuman": "Rice bowl and drink combo.jpg",
+        "Paket Dimsum + Es Teh": "Combo dimsum + es teh.jpg",
+        "Paket Kentang + Minuman": "Fries and drink combo.jpg"
+    }
+
+    # DATA MENU
+    data_menu = [
+        ("Espresso", 12000, "Kopi"),
+        ("Americano", 15000, "Kopi"),
+        ("Cappuccino", 18000, "Kopi"),
+        ("Cafe Latte", 18000, "Kopi"),
+        ("Es Kopi Susu", 15000, "Kopi"),
+        ("Es Kopi Susu Gula Aren", 18000, "Kopi"),
+        ("Kopi Susu Vanilla", 18000, "Kopi"),
+        ("Kopi Susu Caramel", 18000, "Kopi"),
+        ("Matcha Latte", 18000, "Minuman Non-Kopi"),
+        ("Chocolate", 15000, "Minuman Non-Kopi"),
+        ("Red Velvet", 17000, "Minuman Non-Kopi"),
+        ("Taro", 15000, "Minuman Non-Kopi"),
+        ("Strawberry Milk", 16000, "Minuman Non-Kopi"),
+        ("Vanilla Milk", 15000, "Minuman Non-Kopi"),
+        ("Milo", 12000, "Minuman Non-Kopi"),
+        ("Oreo Milk", 17000, "Minuman Non-Kopi"),
+        ("Es Teh", 5000, "Teh dan Minuman Segar"),
+        ("Lemon Tea", 10000, "Teh dan Minuman Segar"),
+        ("Lychee Tea", 15000, "Teh dan Minuman Segar"),
+        ("Thai Tea", 12000, "Teh dan Minuman Segar"),
+        ("Green Tea", 15000, "Teh dan Minuman Segar"),
+        ("Es Jeruk", 10000, "Teh dan Minuman Segar"),
+        ("Lemon Squash", 15000, "Teh dan Minuman Segar"),
+        ("Mango Yakult", 17000, "Teh dan Minuman Segar"),
+        ("Air Mineral", 5000, "Teh dan Minuman Segar"),
+        ("Dimsum", 20000, "Makanan Ringan"),
+        ("Kentang Goreng", 15000, "Makanan Ringan"),
+        ("Sosis Goreng", 12000, "Makanan Ringan"),
+        ("Nugget", 15000, "Makanan Ringan"),
+        ("Cireng", 12000, "Makanan Ringan"),
+        ("Pisang Goreng", 15000, "Makanan Ringan"),
+        ("Pisang Keju", 18000, "Makanan Ringan"),
+        ("Pisang Cokelat", 18000, "Makanan Ringan"),
+        ("Pisang Keju Cokelat", 20000, "Makanan Ringan"),
+        ("Roti Bakar", 15000, "Makanan Ringan"),
+        ("Tahu Crispy", 12000, "Makanan Ringan"),
+        ("Chicken Wings", 22000, "Makanan Ringan"),
+        ("Nasi Goreng", 20000, "Makanan Berat"),
+        ("Mie Goreng", 18000, "Makanan Berat"),
+        ("Mie Rebus", 18000, "Makanan Berat"),
+        ("Rice Bowl Ayam Teriyaki", 25000, "Makanan Berat"),
+        ("Rice Bowl Chicken Katsu", 25000, "Makanan Berat"),
+        ("Rice Bowl Ayam Sambal Matah", 25000, "Makanan Berat"),
+        ("Ayam Geprek", 22000, "Makanan Berat"),
+        ("Nasi Ayam Crispy", 22000, "Makanan Berat"),
+        ("Paket Nasi + Es Teh", 25000, "Paket Hemat"),
+        ("Paket Rice Bowl + Minuman", 30000, "Paket Hemat"),
+        ("Paket Dimsum + Es Teh", 22000, "Paket Hemat"),
+        ("Paket Kentang + Minuman", 20000, "Paket Hemat")
+    ]
+
+    kategori_minuman = [
+        "Kopi",
+        "Minuman Non-Kopi",
+        "Teh dan Minuman Segar"
+    ]
+
+    daftar_menu = {}
+
+    for nomor, (nama, harga, kategori) in enumerate(data_menu, start=1):
+        produk_id = str(nomor)
+
+        daftar_menu[produk_id] = {
+            "nama": nama,
+            "harga": harga,
+            "kategori": kategori,
+            "gambar": "/static/images/" + gambar_produk[nama],
+            "deskripsi": f"{nama} pilihan Zoro Cafe.",
+            "minuman": kategori in kategori_minuman
+        }
+
+    menu_terlaris = [
+        "Dimsum",
+        "Matcha Latte",
+        "Nasi Goreng",
+        "Es Kopi Susu Gula Aren"
+    ]
+
+    menu_habis = []
+
+    status_pesanan = [
+        "Menunggu Konfirmasi",
+        "Pesanan Diterima",
+        "Sedang Disiapkan",
+        "Siap Diantar",
+        "Dalam Pengantaran",
+        "Selesai",
+        "Dibatalkan"
+    ]
+
+    def admin_login_required():
+        return "admin_id" in session
+
+    # BERANDA
+    @aplikasi.route("/")
+    def beranda():
+        return render_template("index.html")
+
+    # DAFTAR PELANGGAN
+    @aplikasi.route("/daftar", methods=["GET", "POST"])
+    def daftar():
+        pesan = ""
+
+        if request.method == "POST":
+            nama = request.form.get("nama", "").strip()
+            email = request.form.get("email", "").strip().lower()
+            no_hp = request.form.get("no_hp", "").strip()
+            password = request.form.get("password", "")
+            konfirmasi = request.form.get("konfirmasi", "")
+
+            if not all([nama, email, no_hp, password, konfirmasi]):
+                pesan = "Semua kolom wajib diisi."
+            elif password != konfirmasi:
+                pesan = "Konfirmasi password tidak cocok."
+            elif len(password) < 8:
+                pesan = "Password minimal 8 karakter."
+            else:
+                koneksi = koneksi_database()
+                try:
+                    koneksi.execute("""
+                        INSERT INTO pengguna
+                        (nama, email, no_hp, password, role)
+                        VALUES (?, ?, ?, ?, 'pelanggan')
+                    """, (
+                        nama, email, no_hp,
+                        generate_password_hash(password)
+                    ))
+                    koneksi.commit()
+                    pesan = "Pendaftaran berhasil! Silakan login."
+                except IntegrityError:
+                    pesan = "Email sudah terdaftar. Gunakan email lain."
+                finally:
+                    koneksi.close()
+
+        return render_template("daftar.html", pesan=pesan)
+
+    # LOGIN PELANGGAN
+    @aplikasi.route("/login", methods=["GET", "POST"])
+    def login():
+        pesan = ""
+
+        if request.method == "POST":
+            email = request.form.get("email", "").strip().lower()
+            password = request.form.get("password", "")
+
+            koneksi = koneksi_database()
+            pengguna = koneksi.execute(
+                "SELECT * FROM pengguna WHERE email = ?",
+                (email,)
+            ).fetchone()
+            koneksi.close()
+
+            if pengguna and check_password_hash(
+                pengguna["password"], password
+            ):
+                if pengguna["role"] == "admin":
+                    return redirect(url_for("admin_login"))
+
+                session["pengguna_id"] = pengguna["id"]
+                session["nama_pengguna"] = pengguna["nama"]
+                return redirect(url_for("beranda"))
+
+            pesan = "Email atau password salah."
+
+        return render_template("login.html", pesan=pesan)
+
+    # LOGOUT PELANGGAN
+    @aplikasi.route("/logout")
+    def logout():
+        session.pop("pengguna_id", None)
+        session.pop("nama_pengguna", None)
+        session.pop("keranjang", None)
+        return redirect(url_for("beranda"))
+
+    # LOGIN ADMIN
+    @aplikasi.route("/admin/login", methods=["GET", "POST"])
+    def admin_login():
+        if admin_login_required():
+            return redirect(url_for("admin_dashboard"))
+
+        pesan = ""
+
+        if request.method == "POST":
+            email = request.form.get("email", "").strip().lower()
+            password = request.form.get("password", "")
+
+            koneksi = koneksi_database()
+            admin = koneksi.execute("""
+                SELECT * FROM pengguna
+                WHERE email = ? AND role = 'admin'
+            """, (email,)).fetchone()
+            koneksi.close()
+
+            if admin and check_password_hash(
+                admin["password"], password
+            ):
+                session.pop("pengguna_id", None)
+                session.pop("nama_pengguna", None)
+                session["admin_id"] = admin["id"]
+                session["admin_nama"] = admin["nama"]
+                return redirect(url_for("admin_dashboard"))
+
+            pesan = "Email atau password admin salah."
+
+        return render_template("admin_login.html", pesan=pesan)
+
+    # DASHBOARD ADMIN
+    @aplikasi.route("/admin/dashboard")
+    def admin_dashboard():
+        if not admin_login_required():
+            return redirect(url_for("admin_login"))
+
+        koneksi = koneksi_database()
+
+        jumlah_pesanan = koneksi.execute(
+            "SELECT COUNT(*) AS jumlah FROM pesanan"
+        ).fetchone()["jumlah"]
+
+        pesanan_menunggu = koneksi.execute("""
+            SELECT COUNT(*) AS jumlah FROM pesanan
+            WHERE status = 'Menunggu Konfirmasi'
+        """).fetchone()["jumlah"]
+
+        jumlah_pelanggan = koneksi.execute("""
+            SELECT COUNT(*) AS jumlah FROM pengguna
+            WHERE role = 'pelanggan'
+        """).fetchone()["jumlah"]
+
+        pendapatan = koneksi.execute("""
+            SELECT COALESCE(SUM(total), 0) AS jumlah
+            FROM pesanan WHERE status = 'Selesai'
+        """).fetchone()["jumlah"]
+
+        pesanan_terbaru = koneksi.execute("""
+            SELECT p.*, COALESCE(u.nama, 'Pelanggan') AS nama_pelanggan
+            FROM pesanan p
+            LEFT JOIN pengguna u ON p.pengguna_id = u.id
+            ORDER BY p.id DESC LIMIT 10
+        """).fetchall()
+
+        koneksi.close()
+
+        return render_template(
+            "admin_dashboard.html",
+            jumlah_pesanan=jumlah_pesanan,
+            pesanan_menunggu=pesanan_menunggu,
+            jumlah_pelanggan=jumlah_pelanggan,
+            pendapatan=pendapatan,
+            pesanan_terbaru=pesanan_terbaru
+        )
+
+    # DAFTAR PESANAN ADMIN
+    @aplikasi.route("/admin/pesanan")
+    def admin_pesanan():
+        if not admin_login_required():
+            return redirect(url_for("admin_login"))
+
+        koneksi = koneksi_database()
+        daftar_pesanan = koneksi.execute("""
+            SELECT p.*,
+                COALESCE(u.nama, 'Pelanggan') AS nama_pelanggan,
+                COALESCE(u.no_hp, '-') AS no_hp
+            FROM pesanan p
+            LEFT JOIN pengguna u ON p.pengguna_id = u.id
+            ORDER BY p.id DESC
+        """).fetchall()
+        koneksi.close()
+
+        return render_template(
+            "admin_pesanan.html",
+            daftar_pesanan=daftar_pesanan
+        )
+
+    # DETAIL PESANAN ADMIN
+    @aplikasi.route("/admin/pesanan/<int:pesanan_id>")
+    def admin_detail_pesanan(pesanan_id):
+        if not admin_login_required():
+            return redirect(url_for("admin_login"))
+
+        koneksi = koneksi_database()
+
+        pesanan = koneksi.execute("""
+            SELECT p.*,
+                COALESCE(u.nama, 'Pelanggan') AS nama_pelanggan,
+                COALESCE(u.no_hp, '-') AS no_hp,
+                COALESCE(u.email, '-') AS email
+            FROM pesanan p
+            LEFT JOIN pengguna u ON p.pengguna_id = u.id
+            WHERE p.id = ?
+        """, (pesanan_id,)).fetchone()
+
+        detail = koneksi.execute("""
+            SELECT * FROM detail_pesanan WHERE pesanan_id = ?
+        """, (pesanan_id,)).fetchall()
+
+        koneksi.close()
+
+        if not pesanan:
+            return redirect(url_for("admin_pesanan"))
+
+        return render_template(
+            "admin_detail_pesanan.html",
+            pesanan=pesanan,
+            detail=detail,
+            status_pesanan=status_pesanan
+        )
+
+    # UBAH STATUS PESANAN ADMIN
+    @aplikasi.route(
+        "/admin/pesanan/<int:pesanan_id>/status",
+        methods=["POST"]
+    )
+    def admin_ubah_status(pesanan_id):
+        if not admin_login_required():
+            return redirect(url_for("admin_login"))
+
+        status_baru = request.form.get("status", "")
+
+        if status_baru not in status_pesanan:
+            return redirect(
+                url_for("admin_detail_pesanan", pesanan_id=pesanan_id)
+            )
+
+        koneksi = koneksi_database()
+        koneksi.execute("""
+            UPDATE pesanan SET status = ? WHERE id = ?
+        """, (status_baru, pesanan_id))
+        koneksi.commit()
+        koneksi.close()
+
+        return redirect(
+            url_for("admin_detail_pesanan", pesanan_id=pesanan_id)
+        )
+
+    # LOGOUT ADMIN
+    @aplikasi.route("/admin/logout")
+    def admin_logout():
+        session.pop("admin_id", None)
+        session.pop("admin_nama", None)
+        return redirect(url_for("admin_login"))
+
+    # MENU
+    @aplikasi.route("/menu")
+    def menu():
+        return render_template(
+            "menu.html",
+            daftar_menu=daftar_menu,
+            menu_terlaris=menu_terlaris,
+            menu_habis=menu_habis
+        )
+
+    # TAMBAH KE KERANJANG
+    @aplikasi.route("/tambah-keranjang", methods=["POST"])
+    def tambah_keranjang():
+        produk_id = request.form.get("produk_id", "")
+        jumlah = request.form.get("jumlah", "1")
+        suhu = request.form.get("suhu", "").strip()
+        catatan = request.form.get("catatan", "").strip()
+
+        if produk_id not in daftar_menu:
+            return redirect(url_for("menu"))
+
+        try:
+            jumlah = int(jumlah)
+        except (ValueError, TypeError):
+            jumlah = 1
+
+        jumlah = max(1, min(jumlah, 99))
+        produk = daftar_menu[produk_id]
+
+        if produk["minuman"]:
+            if suhu not in ["Dingin", "Panas", "Hangat"]:
+                suhu = "Dingin"
+        else:
+            suhu = ""
+
+        catatan = catatan[:200]
+        kunci = f"{produk_id}::{suhu}::{catatan}"
+        keranjang = session.get("keranjang", {})
+
+        if kunci in keranjang:
+            keranjang[kunci]["jumlah"] += jumlah
+        else:
+            keranjang[kunci] = {
+                "produk_id": produk_id,
+                "nama": produk["nama"],
+                "harga": produk["harga"],
+                "jumlah": jumlah,
+                "gambar": produk["gambar"],
+                "suhu": suhu,
+                "catatan": catatan
+            }
+
+        session["keranjang"] = keranjang
+        session.modified = True
+        return redirect(url_for("keranjang"))
+
+    # UBAH JUMLAH KERANJANG
+    @aplikasi.route(
+        "/ubah-keranjang/<path:kunci>/<aksi>",
+        methods=["POST"]
+    )
+    def ubah_keranjang(kunci, aksi):
+        keranjang = session.get("keranjang", {})
+
+        if kunci in keranjang:
+            if aksi == "tambah":
+                keranjang[kunci]["jumlah"] = min(
+                    keranjang[kunci]["jumlah"] + 1, 99
+                )
+            elif aksi == "kurang":
+                keranjang[kunci]["jumlah"] -= 1
+                if keranjang[kunci]["jumlah"] <= 0:
+                    del keranjang[kunci]
+
+        session["keranjang"] = keranjang
+        session.modified = True
+        return redirect(url_for("keranjang"))
+
+    # KERANJANG
+    @aplikasi.route("/keranjang")
+    def keranjang():
+        daftar = session.get("keranjang", {})
+        total = sum(
+            item["harga"] * item["jumlah"]
+            for item in daftar.values()
+        )
+        return render_template(
+            "keranjang.html",
+            daftar=daftar,
+            total=total
+        )
+
+    # CHECKOUT
+    @aplikasi.route("/checkout", methods=["GET", "POST"])
+    def checkout():
+        if "pengguna_id" not in session:
+            return redirect(url_for("login"))
+
+        daftar = session.get("keranjang", {})
+        if not daftar:
+            return redirect(url_for("menu"))
+
+        subtotal = sum(
+            item["harga"] * item["jumlah"]
+            for item in daftar.values()
+        )
+
+        pesan = ""
+
+        if request.method == "POST":
+            alamat = request.form.get("alamat", "").strip()
+            wilayah = request.form.get("wilayah", "")
+            pembayaran = request.form.get("pembayaran", "")
+
+            wilayah_valid = [
+                "SP 1", "SP 2", "SP 3", "SP 4",
+                "SP 5", "SP 6", "SP 7"
+            ]
+            pembayaran_valid = ["COD", "Transfer Bank", "QRIS"]
+
+            if not alamat:
+                pesan = "Alamat wajib diisi."
+            elif wilayah not in wilayah_valid:
+                pesan = "Pilih wilayah pengantaran yang benar."
+            elif pembayaran not in pembayaran_valid:
+                pesan = "Pilih metode pembayaran."
+            else:
+                ongkir = 0
+                total = subtotal + ongkir
+                koneksi = koneksi_database()
+
+                try:
+                    pengguna = koneksi.execute("""
+                        SELECT id FROM pengguna WHERE id = ?
+                    """, (session["pengguna_id"],)).fetchone()
+
+                    if not pengguna:
+                        session.pop("pengguna_id", None)
+                        session.pop("nama_pengguna", None)
+                        return redirect(url_for("login"))
+
+                    hasil = koneksi.execute("""
+                        INSERT INTO pesanan
+                        (
+                            pengguna_id, alamat, wilayah,
+                            metode_pembayaran, subtotal,
+                            ongkir, total, status
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    """, (
+                        session["pengguna_id"],
+                        alamat,
+                        wilayah,
+                        pembayaran,
+                        subtotal,
+                        ongkir,
+                        total,
+                        "Menunggu Konfirmasi"
+                    ))
+
+                    pesanan_id = hasil.lastrowid
+
+                    for item in daftar.values():
+                        koneksi.execute("""
+                            INSERT INTO detail_pesanan
+                            (
+                                pesanan_id, nama_produk, harga,
+                                jumlah, subtotal, suhu, catatan
+                            )
+                            VALUES (?, ?, ?, ?, ?, ?, ?)
+                        """, (
+                            pesanan_id,
+                            item["nama"],
+                            item["harga"],
+                            item["jumlah"],
+                            item["harga"] * item["jumlah"],
+                            item.get("suhu", ""),
+                            item.get("catatan", "")
+                        ))
+
+                    koneksi.commit()
+                    session.pop("keranjang", None)
+
+                    return redirect(
+                        url_for(
+                            "pesanan_berhasil",
+                            pesanan_id=pesanan_id
+                        )
+                    )
+
+                except Exception as error:
+                    koneksi.rollback()
+                    print("ERROR CHECKOUT:", error)
+                    pesan = "Pesanan gagal disimpan. Silakan coba lagi."
+
+                finally:
+                    koneksi.close()
+
+        return render_template(
+            "checkout.html",
+            daftar=daftar,
+            total=subtotal,
+            gratis_ongkir=(subtotal >= 50000),
+            pesan=pesan
+        )
+
+    # =====================================
+    # PESANAN SAYA - FITUR BARU
+    # =====================================
+
+    @aplikasi.route("/pesanan-saya")
+    def pesanan_saya():
+        if "pengguna_id" not in session:
+            return redirect(url_for("login"))
+
+        koneksi = koneksi_database()
+
+        daftar_pesanan = koneksi.execute("""
+            SELECT *
+            FROM pesanan
+            WHERE pengguna_id = ?
+            ORDER BY id DESC
+        """, (session["pengguna_id"],)).fetchall()
+
+        hasil_pesanan = []
+
+        for pesanan in daftar_pesanan:
+            detail = koneksi.execute("""
+                SELECT *
+                FROM detail_pesanan
+                WHERE pesanan_id = ?
+            """, (pesanan["id"],)).fetchall()
+
+            hasil_pesanan.append({
+                "pesanan": pesanan,
+                "detail": detail
+            })
+
+        koneksi.close()
+
+        return render_template(
+            "pesanan_saya.html",
+            daftar_pesanan=hasil_pesanan
+        )
+
+    # PESANAN BERHASIL
+    @aplikasi.route("/pesanan-berhasil/<int:pesanan_id>")
+    def pesanan_berhasil(pesanan_id):
+        if "pengguna_id" not in session:
+            return redirect(url_for("login"))
+
+        koneksi = koneksi_database()
+
+        pesanan = koneksi.execute("""
+            SELECT *
+            FROM pesanan
+            WHERE id = ? AND pengguna_id = ?
+        """, (
+            pesanan_id,
+            session["pengguna_id"]
+        )).fetchone()
+
+        if not pesanan:
+            koneksi.close()
+            return redirect(url_for("pesanan_saya"))
+
+        detail = koneksi.execute("""
+            SELECT *
+            FROM detail_pesanan
+            WHERE pesanan_id = ?
+        """, (pesanan_id,)).fetchall()
+
+        koneksi.close()
+
+        return render_template(
+            "pesanan_berhasil.html",
+            pesanan=pesanan,
+            detail=detail
+        )
+
+    return aplikasi
