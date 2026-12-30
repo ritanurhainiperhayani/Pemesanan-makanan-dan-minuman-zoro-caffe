@@ -1,0 +1,397 @@
+
+{% set daftar = daftar|default({}) %}
+{% set wilayah_terpilih = wilayah_terpilih|default('') %}
+{% set pesan = pesan|default('') %}
+{% set tarif_ongkir = {
+    "SP 1": 5000,
+    "SP 2": 7000,
+    "SP 3": 6000,
+    "SP 4": 4000,
+    "SP 5": 3000,
+    "SP 6": 8000,
+    "SP 7": 2000
+} %}
+
+{% set hitung = namespace(subtotal=0) %}
+{% for item in daftar.values() %}
+    {% set hitung.subtotal = hitung.subtotal + (item.harga|int * item.jumlah|int) %}
+{% endfor %}
+
+{% set subtotal_belanja = hitung.subtotal %}
+{% set gratis_ongkir = subtotal_belanja >= 50000 %}
+{% set ongkir_awal = 0 if gratis_ongkir else tarif_ongkir.get(wilayah_terpilih, 0) %}
+{% set total_awal = subtotal_belanja + ongkir_awal %}
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Zoro Cafe</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f8f5ef;
+            color: #333;
+        }
+
+        header {
+            background: #3b2418;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 850px;
+            margin: 35px auto;
+        }
+
+        h2, h3 {
+            color: #3b2418;
+            margin-bottom: 15px;
+        }
+
+        .kartu {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        .produk {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .produk:last-child {
+            border-bottom: none;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .baris {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 13px;
+        }
+
+        .total {
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .gratis {
+            color: #16833d;
+            font-weight: bold;
+        }
+
+        .tombol {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 7px;
+            background: #a65a24;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .tombol:hover {
+            background: #80431b;
+        }
+
+        .kembali {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #3b2418;
+            text-decoration: none;
+        }
+
+        .pesan {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+            background: #ffe8e8;
+            color: #a12626;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 18px 5%;
+            }
+
+            .container {
+                width: 92%;
+            }
+
+            .kartu {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Zoro Cafe</h1>
+    <a href="{{ url_for('menu') }}">Kembali ke Menu</a>
+</header>
+
+<div class="container">
+
+    <a href="{{ url_for('keranjang') }}" class="kembali">
+        &larr; Kembali ke Keranjang
+    </a>
+
+    <h2>Checkout Pesanan</h2>
+
+    <p style="margin-bottom: 20px;">
+        Lengkapi alamat dan metode pembayaran untuk menyelesaikan pesanan.
+    </p>
+
+    {% if pesan %}
+        <div class="pesan">{{ pesan }}</div>
+    {% endif %}
+
+    <div class="kartu">
+        <h3>Detail Pesanan</h3>
+
+        {% for item in daftar.values() %}
+            <div class="produk">
+                <div>
+                    <strong>{{ item.nama }}</strong>
+
+                    <p>
+                        {{ item.jumlah }} x
+                        Rp{{ "{:,.0f}".format(item.harga|int).replace(",", ".") }}
+                    </p>
+
+                    {% if item.get('suhu') %}
+                        <small>Suhu: {{ item.suhu }}</small><br>
+                    {% endif %}
+
+                    {% if item.get('catatan') %}
+                        <small>Catatan: {{ item.catatan }}</small>
+                    {% endif %}
+                </div>
+
+                <strong>
+                    Rp{{ "{:,.0f}".format((item.harga|int) * (item.jumlah|int)).replace(",", ".") }}
+                </strong>
+            </div>
+        {% else %}
+            <p>Keranjang masih kosong.</p>
+        {% endfor %}
+    </div>
+
+    <form method="POST">
+
+        <div class="kartu">
+            <h3>Informasi Pengiriman</h3>
+
+            <div class="form-group">
+                <label for="wilayah">Pilih Wilayah</label>
+
+                <select name="wilayah" id="wilayah" required>
+                    <option value="">-- Pilih Wilayah --</option>
+
+                    {% for wilayah, biaya in tarif_ongkir.items() %}
+                        <option value="{{ wilayah }}"
+                            {% if wilayah == wilayah_terpilih %}selected{% endif %}>
+                            {{ wilayah }} - Rp{{ "{:,.0f}".format(biaya).replace(",", ".") }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="alamat">Alamat Lengkap</label>
+
+                <textarea
+                    name="alamat"
+                    id="alamat"
+                    placeholder="Masukkan alamat lengkap, RT/RW, dan patokan rumah..."
+                    required>{{ request.form.get('alamat', '') }}</textarea>
+            </div>
+        </div>
+
+        <div class="kartu">
+            <h3>Metode Pembayaran</h3>
+
+            <div class="form-group">
+                <label for="pembayaran">Pilih Pembayaran</label>
+
+                <select name="pembayaran" id="pembayaran" required>
+                    <option value="">-- Pilih Pembayaran --</option>
+
+                    <option value="COD"
+                        {% if request.form.get('pembayaran') == 'COD' %}selected{% endif %}>
+                        COD (Bayar di Tempat)
+                    </option>
+
+                    <option value="Transfer Bank"
+                        {% if request.form.get('pembayaran') == 'Transfer Bank' %}selected{% endif %}>
+                        Transfer Bank
+                    </option>
+
+                    <option value="QRIS"
+                        {% if request.form.get('pembayaran') == 'QRIS' %}selected{% endif %}>
+                        QRIS
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <div class="kartu">
+            <h3>Ringkasan Pembayaran</h3>
+
+            <div class="baris">
+                <span>Subtotal Belanja</span>
+                <strong>
+                    Rp{{ "{:,.0f}".format(subtotal_belanja).replace(",", ".") }}
+                </strong>
+            </div>
+
+            <div class="baris">
+                <span>Ongkos Kirim</span>
+                <strong id="biaya-ongkir">
+                    {% if gratis_ongkir %}
+                        Gratis
+                    {% elif wilayah_terpilih %}
+                        Rp{{ "{:,.0f}".format(ongkir_awal).replace(",", ".") }}
+                    {% else %}
+                        Pilih wilayah
+                    {% endif %}
+                </strong>
+            </div>
+
+            {% if gratis_ongkir %}
+                <p class="gratis" style="margin-bottom: 15px;">
+                    Selamat! Kamu mendapatkan gratis ongkir karena belanja minimal Rp50.000.
+                </p>
+            {% else %}
+                <p style="font-size: 13px; color: #777; margin-bottom: 15px;">
+                    Gratis ongkir berlaku untuk subtotal minimal Rp50.000.
+                </p>
+            {% endif %}
+
+            <div class="baris total">
+                <span>Total Pembayaran</span>
+                <strong id="total-pembayaran">
+                    Rp{{ "{:,.0f}".format(total_awal).replace(",", ".") }}
+                </strong>
+            </div>
+        </div>
+
+        <button type="submit" class="tombol">
+            Buat Pesanan
+        </button>
+
+    </form>
+
+</div>
+
+<footer>
+    <p>&copy; 2026 Zoro Cafe. Semua Hak Dilindungi.</p>
+</footer>
+
+<script>
+    const pilihanWilayah = document.getElementById("wilayah");
+    const biayaOngkir = document.getElementById("biaya-ongkir");
+    const totalPembayaran = document.getElementById("total-pembayaran");
+
+    const subtotal = {{ subtotal_belanja | tojson }};
+    const gratisOngkir = subtotal >= 50000;
+
+    const tarifOngkir = {{ tarif_ongkir | tojson }};
+
+    function formatRupiah(angka) {
+        return "Rp" + angka.toLocaleString("id-ID");
+    }
+
+    function hitungTotal() {
+        const wilayah = pilihanWilayah.value;
+        const ongkir = gratisOngkir ? 0 : (tarifOngkir[wilayah] || 0);
+
+        if (!wilayah) {
+            biayaOngkir.textContent = gratisOngkir
+                ? "Gratis"
+                : "Pilih wilayah";
+
+            totalPembayaran.textContent = formatRupiah(subtotal);
+            return;
+        }
+
+        biayaOngkir.textContent = gratisOngkir
+            ? "Gratis"
+            : formatRupiah(ongkir);
+
+        totalPembayaran.textContent = formatRupiah(subtotal + ongkir);
+    }
+
+    pilihanWilayah.addEventListener("change", hitungTotal);
+    hitungTotal();
+</script>
+
+</body>
+</html>
