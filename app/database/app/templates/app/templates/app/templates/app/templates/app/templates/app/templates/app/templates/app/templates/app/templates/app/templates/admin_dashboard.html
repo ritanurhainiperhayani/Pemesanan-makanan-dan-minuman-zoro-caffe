@@ -1,0 +1,431 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - Zoro Cafe</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #f3f5ed;
+            font-family: 'Montserrat', sans-serif;
+            color: #263d2e;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 250px;
+            height: 100vh;
+            background: #204b34;
+            padding: 30px 20px;
+            color: white;
+        }
+
+        .brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #c9d8c9;
+            margin-bottom: 45px;
+        }
+
+        .menu-title {
+            font-size: 10px;
+            color: #b9cbbd;
+            letter-spacing: 1.5px;
+            margin: 25px 0 12px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            border-radius: 9px;
+            color: #e9f1e9;
+            text-decoration: none;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #37694b;
+            color: white;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .topbar h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            color: #204b34;
+        }
+
+        .welcome {
+            font-size: 12px;
+            color: #788477;
+            margin-top: 6px;
+        }
+
+        .admin-name {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #31583d;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 35px;
+        }
+
+        .card {
+            background: #fffdf7;
+            padding: 23px;
+            border-radius: 15px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.04);
+            border: 1px solid #e8ecdf;
+        }
+
+        .card-label {
+            font-size: 11px;
+            color: #849084;
+            margin-bottom: 15px;
+        }
+
+        .card-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            font-weight: 700;
+            color: #24583c;
+        }
+
+        .section {
+            background: #fffdf7;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.04);
+            overflow: hidden;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            color: #24583c;
+            font-size: 21px;
+        }
+
+        .all-orders {
+            color: #39764f;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 12px;
+            font-size: 11px;
+            color: #718071;
+            background: #f2f5ec;
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #edf0e8;
+            font-size: 12px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 10px;
+            background: #fff1d9;
+            color: #986b20;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .detail-link {
+            color: #39764f;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #8b9588;
+            font-size: 13px;
+        }
+
+        @media (max-width: 1050px) {
+            .cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                padding: 20px;
+            }
+
+            .brand-subtitle {
+                margin-bottom: 15px;
+            }
+
+            .menu-title {
+                margin-top: 15px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px 15px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .topbar h1 {
+                font-size: 25px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .card-number {
+                font-size: 22px;
+            }
+
+            .section {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="brand">ZORO CAFE</div>
+        <div class="brand-subtitle">ADMIN PANEL</div>
+
+        <div class="menu-title">MENU UTAMA</div>
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="nav-link active">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('admin_pesanan') }}"
+           class="nav-link">
+            Daftar Pesanan
+        </a>
+
+        <div class="menu-title">AKUN</div>
+
+        <a href="{{ url_for('admin_logout') }}"
+           class="nav-link"
+           onclick="return confirm('Yakin ingin keluar dari akun admin?')">
+            Keluar
+        </a>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p class="welcome">
+                    Selamat datang di pusat pengelolaan Zoro Cafe.
+                </p>
+            </div>
+
+            <div class="admin-name">
+                Admin: {{ session.get('admin_nama', 'Administrator') }}
+            </div>
+
+        </header>
+
+        <section class="cards">
+
+            <div class="card">
+                <div class="card-label">Total Pesanan</div>
+                <div class="card-number">
+                    {{ jumlah_pesanan }}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">Menunggu Konfirmasi</div>
+                <div class="card-number">
+                    {{ pesanan_menunggu }}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">Total Pelanggan</div>
+                <div class="card-number">
+                    {{ jumlah_pelanggan }}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">Transaksi Selesai</div>
+                <div class="card-number" style="font-size:21px;">
+                    Rp {{ "{:,.0f}".format(pendapatan).replace(",", ".") }}
+                </div>
+            </div>
+
+        </section>
+
+        <section class="section">
+
+            <div class="section-header">
+
+                <h2>Pesanan Terbaru</h2>
+
+                <a href="{{ url_for('admin_pesanan') }}"
+                   class="all-orders">
+                    Lihat Semua →
+                </a>
+
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID PESANAN</th>
+                            <th>PELANGGAN</th>
+                            <th>WILAYAH</th>
+                            <th>TOTAL</th>
+                            <th>STATUS</th>
+                            <th>DETAIL</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for pesanan in pesanan_terbaru %}
+
+                        <tr>
+
+                            <td>#{{ pesanan.id }}</td>
+
+                            <td>{{ pesanan.nama_pelanggan }}</td>
+
+                            <td>{{ pesanan.wilayah }}</td>
+
+                            <td>
+                                Rp {{ "{:,.0f}".format(pesanan.total).replace(",", ".") }}
+                            </td>
+
+                            <td>
+                                <span class="status">
+                                    {{ pesanan.status }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <a
+                                    href="{{ url_for('admin_detail_pesanan', pesanan_id=pesanan.id) }}"
+                                    class="detail-link">
+                                    Lihat
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6" class="empty">
+                                Belum ada pesanan masuk.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
