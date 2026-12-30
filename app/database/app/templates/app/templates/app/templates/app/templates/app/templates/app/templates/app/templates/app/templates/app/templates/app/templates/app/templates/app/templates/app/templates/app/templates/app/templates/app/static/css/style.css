@@ -1,0 +1,163 @@
+
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f1e8;
+    color: #263c2d;
+    min-height: 100vh;
+}
+
+/* HEADER */
+header {
+    background-color: #254b35;
+    color: white;
+    text-align: center;
+    padding: 35px 20px;
+}
+
+header h1 {
+    font-size: 32px;
+    letter-spacing: 3px;
+    margin-bottom: 10px;
+}
+
+header p {
+    font-size: 15px;
+}
+
+/* HALAMAN UTAMA */
+main {
+    text-align: center;
+    padding: 80px 20px;
+}
+
+main h2 {
+    font-size: 28px;
+    margin-bottom: 15px;
+}
+
+main p {
+    margin-bottom: 25px;
+    color: #666;
+}
+
+/* FORM LOGIN DAN DAFTAR */
+.container {
+    width: 90%;
+    max-width: 420px;
+    margin: 45px auto;
+    padding: 35px 28px;
+    background-color: white;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.container h1 {
+    color: #254b35;
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+}
+
+.container h2 {
+    font-size: 22px;
+    margin-bottom: 12px;
+}
+
+.container p {
+    color: #777;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+}
+
+/* KOLOM INPUT */
+.container input {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 15px;
+    border: 1px solid #d5ddd5;
+    border-radius: 9px;
+    font-size: 15px;
+    outline: none;
+    background-color: #fafbf9;
+}
+
+.container input:focus {
+    border-color: #3c704e;
+    box-shadow: 0 0 0 2px rgba(60, 112, 78, 0.12);
+}
+
+/* TOMBOL */
+button {
+    background-color: #254b35;
+    color: white;
+    border: none;
+    width: 100%;
+    padding: 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+button:hover {
+    background-color: #3c704e;
+}
+
+/* LINK */
+.container a {
+    color: #34734b;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.container a:hover {
+    text-decoration: underline;
+}
+
+/* TAMPILAN HP */
+@media screen and (max-width: 480px) {
+    header {
+        padding: 25px 15px;
+    }
+
+    header h1 {
+        font-size: 26px;
+    }
+
+    main {
+        padding: 55px 15px;
+    }
+
+    main h2 {
+        font-size: 23px;
+    }
+
+    .container {
+        width: 92%;
+        margin: 25px auto;
+        padding: 28px 20px;
+    }
+
+    .container h1 {
+        font-size: 25px;
+    }
+
+    .container h2 {
+        font-size: 20px;
+    }
+
+    .container input {
+        font-size: 16px;
+    }
+}
