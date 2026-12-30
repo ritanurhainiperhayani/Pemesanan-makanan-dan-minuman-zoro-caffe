@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Penjualan - Zoro Cafe</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #f3f5ed;
+            font-family: 'Montserrat', sans-serif;
+            color: #263d2e;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 250px;
+            height: 100vh;
+            background: #204b34;
+            padding: 30px 20px;
+            color: white;
+        }
+
+        .brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #c9d8c9;
+            margin: 8px 0 45px;
+        }
+
+        .menu-title {
+            font-size: 10px;
+            color: #b9cbbd;
+            letter-spacing: 1.5px;
+            margin: 25px 0 12px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            border-radius: 9px;
+            color: #e9f1e9;
+            text-decoration: none;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #37694b;
+            color: white;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .topbar {
+            margin-bottom: 30px;
+        }
+
+        .topbar h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            color: #204b34;
+        }
+
+        .topbar p {
+            margin-top: 7px;
+            color: #788477;
+            font-size: 12px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: #fffdf7;
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.04);
+        }
+
+        .card p {
+            font-size: 11px;
+            color: #788477;
+            margin-bottom: 13px;
+        }
+
+        .card h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 25px;
+            color: #24583c;
+        }
+
+        .section {
+            background: #fffdf7;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.04);
+        }
+
+        .section-header {
+            margin-bottom: 22px;
+        }
+
+        .section-header h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 21px;
+            color: #24583c;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 12px;
+            font-size: 11px;
+            color: #718071;
+            background: #f2f5ec;
+        }
+
+        td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #edf0e8;
+            font-size: 12px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            background: #fff1d9;
+            color: #986b20;
+        }
+
+        .status.selesai {
+            background: #e2f3e5;
+            color: #26713d;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #899488;
+        }
+
+        @media (max-width: 900px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                padding: 20px;
+            }
+
+            .brand-subtitle {
+                margin-bottom: 15px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px 15px;
+            }
+
+            .topbar h1 {
+                font-size: 25px;
+            }
+
+            .section {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="brand">ZORO CAFE</div>
+        <div class="brand-subtitle">ADMIN PANEL</div>
+
+        <div class="menu-title">MENU UTAMA</div>
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="nav-link">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('admin_pesanan') }}"
+           class="nav-link">
+            Daftar Pesanan
+        </a>
+
+        <a href="{{ url_for('admin_laporan') }}"
+           class="nav-link active">
+            Laporan Penjualan
+        </a>
+
+        <div class="menu-title">AKUN</div>
+
+        <a href="{{ url_for('admin_logout') }}"
+           class="nav-link"
+           onclick="return confirm('Yakin ingin keluar?')">
+            Keluar
+        </a>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <h1>Laporan Penjualan</h1>
+            <p>
+                Ringkasan transaksi dan pendapatan Zoro Cafe.
+            </p>
+        </header>
+
+        <section class="cards">
+
+            <div class="card">
+                <p>Total Seluruh Pesanan</p>
+                <h2>{{ statistik.total_pesanan or 0 }}</h2>
+            </div>
+
+            <div class="card">
+                <p>Pesanan Selesai</p>
+                <h2>{{ statistik.pesanan_selesai or 0 }}</h2>
+            </div>
+
+            <div class="card">
+                <p>Total Pendapatan</p>
+                <h2>
+                    Rp {{ "{:,.0f}".format(statistik.total_pendapatan or 0).replace(",", ".") }}
+                </h2>
+            </div>
+
+        </section>
+
+        <section class="section">
+
+            <div class="section-header">
+                <h2>Riwayat Transaksi</h2>
+            </div>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID PESANAN</th>
+                            <th>NAMA PELANGGAN</th>
+                            <th>TANGGAL PESANAN</th>
+                            <th>TOTAL PEMBAYARAN</th>
+                            <th>STATUS</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for transaksi in daftar_transaksi %}
+
+                        <tr>
+
+                            <td>#{{ transaksi.id }}</td>
+
+                            <td>
+                                {{ transaksi.nama_pelanggan }}
+                            </td>
+
+                            <td>
+                                {{ transaksi.tanggal_pesanan }}
+                            </td>
+
+                            <td>
+                                Rp {{ "{:,.0f}".format(transaksi.total or 0).replace(",", ".") }}
+                            </td>
+
+                            <td>
+                                <span class="status {% if transaksi.status == 'Selesai' %}selesai{% endif %}">
+                                    {{ transaksi.status }}
+                                </span>
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5" class="empty">
+                                Belum ada transaksi.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
