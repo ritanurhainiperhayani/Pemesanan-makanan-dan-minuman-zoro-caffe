@@ -1,0 +1,737 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - Zoro Cafe</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Montserrat', Arial, sans-serif;
+        }
+
+        body {
+            background: #f7f5eb;
+            color: #203d2d;
+        }
+
+        header {
+            background: #173e2b;
+            color: white;
+            padding: 24px 7%;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 34px;
+            font-weight: 900;
+            letter-spacing: -1px;
+        }
+
+        header p {
+            margin-top: 6px;
+            color: #dce9dc;
+            font-size: 13px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px 20px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .top h2 {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .cart-link {
+            background: #e5b85c;
+            color: #173e2b;
+            text-decoration: none;
+            padding: 13px 19px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .search {
+            width: 100%;
+            padding: 15px 18px;
+            border: 1px solid #d8ddcf;
+            border-radius: 12px;
+            margin-bottom: 18px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        .search:focus {
+            border-color: #28734b;
+            box-shadow: 0 0 0 3px rgba(40, 115, 75, .1);
+        }
+
+        .categories {
+            display: flex;
+            gap: 9px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+            margin-bottom: 22px;
+        }
+
+        .category {
+            flex-shrink: 0;
+            border: none;
+            padding: 11px 16px;
+            border-radius: 25px;
+            background: #e5eadf;
+            color: #244a35;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .category.active {
+            background: #173e2b;
+            color: white;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 23px;
+            margin: 25px 0 15px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+            gap: 20px;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 17px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,.06);
+            transition: .2s;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 22px rgba(0,0,0,.1);
+        }
+
+        .image-wrap {
+            position: relative;
+        }
+
+        .menu-card img {
+            width: 100%;
+            height: 185px;
+            object-fit: cover;
+            background: #e5eadf;
+            display: block;
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: #e5b85c;
+            color: #173e2b;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .sold-badge {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,.55);
+            color: white;
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .menu-info {
+            padding: 16px;
+        }
+
+        .menu-info small {
+            color: #6b806d;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .menu-info h3 {
+            margin: 8px 0;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .description {
+            color: #858585;
+            font-size: 12px;
+            line-height: 1.5;
+            min-height: 35px;
+        }
+
+        .price {
+            color: #1d633c;
+            font-size: 15px;
+            font-weight: 700;
+            margin: 13px 0 5px;
+        }
+
+        .total-harga {
+            color: #173e2b;
+            font-size: 14px;
+            font-weight: 800;
+            margin: 10px 0 15px;
+            padding: 10px;
+            background: #f0f5ed;
+            border-radius: 9px;
+        }
+
+        .price-total {
+            color: #1d633c;
+            font-size: 20px;
+            font-weight: 900;
+        }
+
+        .option-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            margin: 13px 0 8px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .quantity-button {
+            width: 35px;
+            height: 35px;
+            border: none;
+            border-radius: 9px;
+            background: #e5eadf;
+            color: #173e2b;
+            font-size: 20px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .quantity-button:hover {
+            background: #d3dfd0;
+        }
+
+        .quantity-number {
+            min-width: 22px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 15px;
+        }
+
+        .temperature-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .temperature-options input {
+            display: none;
+        }
+
+        .temperature-options label {
+            display: block;
+            text-align: center;
+            padding: 9px 4px;
+            border: 1px solid #dce4d9;
+            border-radius: 8px;
+            color: #506653;
+            background: #f8faf6;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .temperature-options input:checked + label {
+            background: #173e2b;
+            color: white;
+            border-color: #173e2b;
+        }
+
+        .note-input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #dce4d9;
+            border-radius: 9px;
+            font-size: 11px;
+            outline: none;
+            resize: vertical;
+        }
+
+        .note-input:focus {
+            border-color: #28734b;
+        }
+
+        .add-button {
+            width: 100%;
+            border: none;
+            padding: 13px;
+            border-radius: 10px;
+            background: #173e2b;
+            color: white;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        .add-button:hover {
+            background: #286342;
+        }
+
+        .add-button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        .empty {
+            display: none;
+            text-align: center;
+            padding: 40px 15px;
+            color: #777;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #758274;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 22px 20px;
+            }
+
+            .logo {
+                font-size: 29px;
+            }
+
+            .container {
+                padding: 22px 14px;
+            }
+
+            .top h2 {
+                font-size: 26px;
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .menu-card img {
+                height: 125px;
+            }
+
+            .menu-info {
+                padding: 11px;
+            }
+
+            .menu-info h3 {
+                font-size: 14px;
+            }
+
+            .description {
+                font-size: 10px;
+            }
+
+            .price {
+                font-size: 12px;
+            }
+
+            .total-harga {
+                font-size: 11px;
+            }
+
+            .price-total {
+                font-size: 16px;
+            }
+
+            .temperature-options {
+                grid-template-columns: 1fr;
+            }
+
+            .temperature-options label {
+                padding: 7px;
+            }
+
+            .add-button {
+                font-size: 10px;
+                padding: 11px 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">ZORO CAFE</div>
+    <p>Temukan makanan dan minuman favoritmu!</p>
+</header>
+
+<main class="container">
+
+    <div class="top">
+        <h2>Menu Kami</h2>
+
+        <a href="{{ url_for('keranjang') }}" class="cart-link">
+            🛒 Keranjang
+        </a>
+    </div>
+
+    <input
+        type="text"
+        id="search"
+        class="search"
+        placeholder="Cari makanan atau minuman..."
+    >
+
+    <div class="categories">
+        <button type="button" class="category active" data-category="Semua">Semua</button>
+        <button type="button" class="category" data-category="Kopi">Kopi</button>
+        <button type="button" class="category" data-category="Minuman Non-Kopi">Non-Kopi</button>
+        <button type="button" class="category" data-category="Teh dan Minuman Segar">Teh & Segar</button>
+        <button type="button" class="category" data-category="Makanan Ringan">Makanan Ringan</button>
+        <button type="button" class="category" data-category="Makanan Berat">Makanan Berat</button>
+        <button type="button" class="category" data-category="Paket Hemat">Paket Hemat</button>
+    </div>
+
+    <h3 class="section-title">Pilihan Menu Zoro Cafe</h3>
+
+    <div class="menu-grid" id="menuGrid">
+
+        {% for id, item in daftar_menu.items() %}
+
+        {% set habis = item.nama in menu_habis %}
+        {% set terlaris = item.nama in menu_terlaris %}
+
+        <div class="menu-card"
+             data-name="{{ item.nama|lower }}"
+             data-category="{{ item.kategori }}"
+             data-description="{{ item.deskripsi|lower }}"
+             data-price="{{ item.harga }}">
+
+            <div class="image-wrap">
+
+                <img
+                    src="{{ item.gambar }}"
+                    alt="{{ item.nama }}"
+                    loading="lazy"
+                >
+
+                {% if terlaris %}
+                    <span class="popular-badge">⭐ TERLARIS</span>
+                {% endif %}
+
+                {% if habis %}
+                    <div class="sold-badge">STOK HABIS</div>
+                {% endif %}
+
+            </div>
+
+            <div class="menu-info">
+
+                <small>{{ item.kategori }}</small>
+
+                <h3>{{ item.nama }}</h3>
+
+                <p class="description">
+                    {{ item.deskripsi }}
+                </p>
+
+                <div class="price">
+                    Harga satuan:
+                    Rp{{ "{:,.0f}".format(item.harga).replace(",", ".") }}
+                </div>
+
+                <div class="total-harga">
+                    Total:
+                    <span class="price-total">
+                        Rp{{ "{:,.0f}".format(item.harga).replace(",", ".") }}
+                    </span>
+                </div>
+
+                <form action="{{ url_for('tambah_keranjang') }}" method="POST">
+
+                    <input type="hidden" name="produk_id" value="{{ id }}">
+
+                    <label class="option-label">Jumlah pesanan</label>
+
+                    <div class="quantity-control">
+
+                        <button
+                            type="button"
+                            class="quantity-button minus"
+                            aria-label="Kurangi jumlah"
+                        >−</button>
+
+                        <span class="quantity-number">1</span>
+
+                        <button
+                            type="button"
+                            class="quantity-button plus"
+                            aria-label="Tambah jumlah"
+                        >+</button>
+
+                        <input
+                            type="hidden"
+                            name="jumlah"
+                            class="quantity-input"
+                            value="1"
+                        >
+
+                    </div>
+
+                    {% if item.minuman %}
+
+                    <label class="option-label">Pilih suhu minuman</label>
+
+                    <div class="temperature-options">
+
+                        <div>
+                            <input
+                                type="radio"
+                                id="suhu-dingin-{{ id }}"
+                                name="suhu"
+                                value="Dingin"
+                                checked
+                            >
+                            <label for="suhu-dingin-{{ id }}">❄ Dingin</label>
+                        </div>
+
+                        <div>
+                            <input
+                                type="radio"
+                                id="suhu-panas-{{ id }}"
+                                name="suhu"
+                                value="Panas"
+                            >
+                            <label for="suhu-panas-{{ id }}">☕ Panas</label>
+                        </div>
+
+                        <div>
+                            <input
+                                type="radio"
+                                id="suhu-hangat-{{ id }}"
+                                name="suhu"
+                                value="Hangat"
+                            >
+                            <label for="suhu-hangat-{{ id }}">♨ Hangat</label>
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+                    <label class="option-label">Catatan pesanan (opsional)</label>
+
+                    <textarea
+                        name="catatan"
+                        class="note-input"
+                        rows="2"
+                        maxlength="200"
+                        placeholder="Contoh: gula sedikit, tanpa saus..."
+                    ></textarea>
+
+                    <button
+                        type="submit"
+                        class="add-button"
+                        {% if habis %}disabled{% endif %}
+                    >
+                        {% if habis %}
+                            Stok Habis
+                        {% else %}
+                            + Tambah ke Keranjang
+                        {% endif %}
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="empty" id="empty">
+        <h3>Menu tidak ditemukan 😢</h3>
+        <p>Coba kata pencarian atau kategori lainnya.</p>
+    </div>
+
+</main>
+
+<footer>
+    © 2026 Zoro Cafe. Semua Hak Dilindungi.
+</footer>
+
+<script>
+    const search = document.getElementById("search");
+    const cards = document.querySelectorAll(".menu-card");
+    const buttons = document.querySelectorAll(".category");
+    const empty = document.getElementById("empty");
+
+    let kategoriAktif = "Semua";
+
+    // =====================================
+    // FORMAT RUPIAH
+    // =====================================
+
+    function formatRupiah(angka) {
+        return "Rp" + angka.toLocaleString("id-ID");
+    }
+
+    // =====================================
+    // PENCARIAN DAN FILTER KATEGORI
+    // =====================================
+
+    function filterMenu() {
+        const kata = search.value.toLowerCase().trim();
+        let jumlahTampil = 0;
+
+        cards.forEach(card => {
+            const nama = card.dataset.name;
+            const kategori = card.dataset.category;
+            const deskripsi = card.dataset.description;
+
+            const cocokNama =
+                nama.includes(kata) || deskripsi.includes(kata);
+
+            const cocokKategori =
+                kategoriAktif === "Semua" ||
+                kategori === kategoriAktif;
+
+            if (cocokNama && cocokKategori) {
+                card.style.display = "block";
+                jumlahTampil++;
+            } else {
+                card.style.display = "none";
+            }
+        });
+
+        empty.style.display =
+            jumlahTampil === 0 ? "block" : "none";
+    }
+
+    search.addEventListener("input", filterMenu);
+
+    buttons.forEach(button => {
+        button.addEventListener("click", () => {
+            buttons.forEach(item => {
+                item.classList.remove("active");
+            });
+
+            button.classList.add("active");
+            kategoriAktif = button.dataset.category;
+
+            filterMenu();
+        });
+    });
+
+    // =====================================
+    // TOMBOL PLUS MINUS DAN TOTAL HARGA
+    // =====================================
+
+    cards.forEach(card => {
+
+        const tombolKurang = card.querySelector(".minus");
+        const tombolTambah = card.querySelector(".plus");
+
+        const angka = card.querySelector(".quantity-number");
+        const inputJumlah = card.querySelector(".quantity-input");
+
+        const tampilanHarga = card.querySelector(".price-total");
+
+        // Mengambil harga satuan langsung dari data produk.
+        const hargaSatuan = Number(card.dataset.price);
+
+        function perbaruiHarga() {
+
+            const jumlah = Number(inputJumlah.value);
+
+            // Perbarui angka jumlah.
+            angka.textContent = jumlah;
+
+            // Hitung total harga.
+            const totalHarga = hargaSatuan * jumlah;
+
+            // Tampilkan total harga terbaru.
+            tampilanHarga.textContent = formatRupiah(totalHarga);
+        }
+
+        // Tombol MINUS.
+        tombolKurang.addEventListener("click", () => {
+
+            let jumlah = Number(inputJumlah.value);
+
+            if (jumlah > 1) {
+                jumlah--;
+            }
+
+            inputJumlah.value = jumlah;
+
+            perbaruiHarga();
+        });
+
+        // Tombol PLUS.
+        tombolTambah.addEventListener("click", () => {
+
+            let jumlah = Number(inputJumlah.value);
+
+            if (jumlah < 99) {
+                jumlah++;
+            }
+
+            inputJumlah.value = jumlah;
+
+            perbaruiHarga();
+        });
+
+        // Hitung harga awal ketika halaman dibuka.
+        perbaruiHarga();
+
+    });
+</script>
+
+</body>
+</html>
