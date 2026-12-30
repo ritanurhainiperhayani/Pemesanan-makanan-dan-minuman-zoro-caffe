@@ -1,0 +1,467 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Pesanan - Zoro Cafe</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #f3f5ed;
+            font-family: 'Montserrat', sans-serif;
+            color: #263d2e;
+        }
+
+        .sidebar {
+            position: fixed;
+            width: 250px;
+            height: 100vh;
+            background: #204b34;
+            padding: 30px 20px;
+            color: white;
+        }
+
+        .brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: #c9d8c9;
+            margin: 8px 0 45px;
+        }
+
+        .menu-title {
+            font-size: 10px;
+            color: #b9cbbd;
+            letter-spacing: 1.5px;
+            margin: 25px 0 12px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            border-radius: 9px;
+            color: #e9f1e9;
+            text-decoration: none;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #37694b;
+            color: white;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px;
+        }
+
+        .topbar {
+            margin-bottom: 28px;
+        }
+
+        .topbar h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            color: #204b34;
+        }
+
+        .topbar p {
+            color: #788477;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #39764f;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: #fffdf7;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.04);
+            border: 1px solid #e8ecdf;
+        }
+
+        .card h2 {
+            font-family: 'Playfair Display', serif;
+            color: #24583c;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 12px 0;
+            border-bottom: 1px solid #edf0e8;
+            font-size: 12px;
+        }
+
+        .info-label {
+            color: #859084;
+        }
+
+        .info-value {
+            font-weight: 600;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .product-table th {
+            background: #f2f5ec;
+            padding: 12px 8px;
+            text-align: left;
+            color: #718071;
+            font-size: 10px;
+        }
+
+        .product-table td {
+            padding: 13px 8px;
+            border-bottom: 1px solid #edf0e8;
+            font-size: 11px;
+            vertical-align: top;
+        }
+
+        .total-box {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #dfe6da;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 12px;
+            font-size: 12px;
+        }
+
+        .grand-total {
+            color: #24583c;
+            font-weight: 700;
+            font-size: 17px;
+        }
+
+        .status-form {
+            margin-top: 25px;
+        }
+
+        .status-form label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d9dfd2;
+            border-radius: 9px;
+            background: white;
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+            margin-bottom: 15px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #24583c;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #173e29;
+        }
+
+        @media (max-width: 900px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                padding: 20px;
+            }
+
+            .brand-subtitle {
+                margin-bottom: 15px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 20px 15px;
+            }
+
+            .topbar h1 {
+                font-size: 25px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="brand">ZORO CAFE</div>
+        <div class="brand-subtitle">ADMIN PANEL</div>
+
+        <div class="menu-title">MENU UTAMA</div>
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="nav-link">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('admin_pesanan') }}"
+           class="nav-link active">
+            Daftar Pesanan
+        </a>
+
+        <div class="menu-title">AKUN</div>
+
+        <a href="{{ url_for('admin_logout') }}"
+           class="nav-link"
+           onclick="return confirm('Yakin ingin keluar?')">
+            Keluar
+        </a>
+
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <h1>Detail Pesanan</h1>
+            <p>Informasi lengkap pesanan pelanggan Zoro Cafe.</p>
+        </header>
+
+        <a href="{{ url_for('admin_pesanan') }}" class="back">
+            ← Kembali ke daftar pesanan
+        </a>
+
+        <section class="content">
+
+            <div class="card">
+
+                <h2>Informasi Pelanggan</h2>
+
+                <div class="info-row">
+                    <span class="info-label">ID Pesanan</span>
+                    <span class="info-value">#{{ pesanan.id }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Nama</span>
+                    <span class="info-value">{{ pesanan.nama_pelanggan }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Nomor HP</span>
+                    <span class="info-value">{{ pesanan.no_hp }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Email</span>
+                    <span class="info-value">{{ pesanan.email }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Wilayah</span>
+                    <span class="info-value">{{ pesanan.wilayah }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Alamat</span>
+                    <span class="info-value">{{ pesanan.alamat }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Tanggal Pesanan</span>
+                    <span class="info-value">{{ pesanan.tanggal_pesanan }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Pembayaran</span>
+                    <span class="info-value">{{ pesanan.metode_pembayaran }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Status</span>
+                    <span class="info-value">{{ pesanan.status }}</span>
+                </div>
+
+            </div>
+
+            <div class="card">
+
+                <h2>Rincian Pesanan</h2>
+
+                <div style="overflow-x:auto;">
+
+                    <table class="product-table">
+
+                        <thead>
+                            <tr>
+                                <th>PRODUK</th>
+                                <th>JUMLAH</th>
+                                <th>SUBTOTAL</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in detail %}
+
+                            <tr>
+                                <td>
+                                    <strong>{{ item.nama_produk }}</strong>
+
+                                    {% if item.suhu %}
+                                        <br>
+                                        <small>Suhu: {{ item.suhu }}</small>
+                                    {% endif %}
+
+                                    {% if item.catatan %}
+                                        <br>
+                                        <small>Catatan: {{ item.catatan }}</small>
+                                    {% endif %}
+                                </td>
+
+                                <td>{{ item.jumlah }}</td>
+
+                                <td>
+                                    Rp {{ "{:,.0f}".format(item.subtotal).replace(",", ".") }}
+                                </td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="3">
+                                    Tidak ada rincian produk.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="total-box">
+
+                    <div class="total-row">
+                        <span>Subtotal</span>
+                        <strong>
+                            Rp {{ "{:,.0f}".format(pesanan.subtotal).replace(",", ".") }}
+                        </strong>
+                    </div>
+
+                    <div class="total-row">
+                        <span>Ongkos Kirim</span>
+                        <strong>
+                            Rp {{ "{:,.0f}".format(pesanan.ongkir or 0).replace(",", ".") }}
+                        </strong>
+                    </div>
+
+                    <div class="total-row grand-total">
+                        <span>Total</span>
+                        <span>
+                            Rp {{ "{:,.0f}".format(pesanan.total).replace(",", ".") }}
+                        </span>
+                    </div>
+
+                </div>
+
+                <form
+                    class="status-form"
+                    method="POST"
+                    action="{{ url_for('admin_ubah_status', pesanan_id=pesanan.id) }}"
+                >
+
+                    <label>Perbarui Status Pesanan</label>
+
+                    <select name="status" required>
+
+                        {% for status in status_pesanan %}
+
+                        <option
+                            value="{{ status }}"
+                            {% if pesanan.status == status %}selected{% endif %}
+                        >
+                            {{ status }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <button type="submit"
+                        onclick="return confirm('Simpan perubahan status pesanan?')">
+                        SIMPAN STATUS
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
